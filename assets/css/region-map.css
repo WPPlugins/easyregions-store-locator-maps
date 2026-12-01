@@ -1,0 +1,509 @@
+/**
+ * EasyRegions: the map, its legend and the panel.
+ *
+ * The colors and the map's width are custom properties. The plugin prints
+ * the colors from its settings after this file; themes can override any of
+ * them on .wpsl-region-map.
+ *
+ * @since 1.0.0
+ */
+
+:where(.wpsl-region-map) {
+    --wpsl-region-1: #d3e3ef;
+    --wpsl-region-2: #a7c6e0;
+    --wpsl-region-3: #7aaad0;
+    --wpsl-region-4: #4e8dc1;
+    --wpsl-region-5: #2271b1;
+    --wpsl-region-empty: #dcdcde;
+    --wpsl-region-active: #f0b849;
+    --wpsl-region-active-border: #a36d00;
+    --wpsl-region-active-border-width: 1px;
+    --wpsl-region-stroke: #fff;
+    --wpsl-region-outline: currentColor;
+    --wpsl-region-tooltip-bg: #1e1e1e;
+    --wpsl-region-tooltip-text: #fff;
+    --wpsl-region-map-height: 600px;
+}
+
+.wpsl-region-map {
+    position: relative;
+    margin: 0 0 1.5em;
+}
+
+/* Only admins see it, while stores wait to be tagged. */
+.wpsl-region-map__notice {
+    margin: 0 0 1em;
+    padding: 0.6em 0.9em;
+    border-left: 4px solid var(--wpsl-region-active);
+    background: rgba(128, 128, 128, 0.1);
+    font-size: 0.875em;
+}
+
+.wpsl-region-map__breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em;
+    margin: 0 0 0.75em;
+    padding: 0;
+    list-style: none;
+}
+
+.wpsl-region-map__breadcrumb li+li::before {
+    content: "\203A";
+    margin-right: 0.25em;
+}
+
+/* The map on top, the results below it at full width. */
+.wpsl-region-map__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .wpsl-region-map__body {
+        transition: opacity 0.2s;
+    }
+}
+
+.wpsl-region-map[aria-busy="true"] .wpsl-region-map__body {
+    opacity: 0.6;
+}
+
+/*
+ * The map and its legend, centred; the breadcrumb and the results keep the
+ * full width. As wide as the column, but no wider than the map's shape
+ * allows at --wpsl-region-map-height tall: --wpsl-region-ratio is the map's
+ * width divided by its height, set on this element by the renderer and by
+ * region-map.js when the map changes level. A tall map such as Chile gets a
+ * narrow box, with the legend right below it. Themes can also cap the width
+ * with --wpsl-region-map-width.
+ */
+.wpsl-region-map__map {
+    position: relative;
+    width: 100%;
+    max-width: min(var(--wpsl-region-map-width, 100%), calc(var(--wpsl-region-map-height, 600px) * var(--wpsl-region-ratio, 100)));
+    margin-inline: auto;
+}
+
+.wpsl-region-map__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--wpsl-region-map-height, 600px);
+}
+
+/* The shades: one class per step sets the fill for the map and the legend. */
+.wpsl-region-map__region--s1 {
+    --wpsl-region-fill: var(--wpsl-region-1);
+}
+
+.wpsl-region-map__region--s2 {
+    --wpsl-region-fill: var(--wpsl-region-2);
+}
+
+.wpsl-region-map__region--s3 {
+    --wpsl-region-fill: var(--wpsl-region-3);
+}
+
+.wpsl-region-map__region--s4 {
+    --wpsl-region-fill: var(--wpsl-region-4);
+}
+
+.wpsl-region-map__region--s5 {
+    --wpsl-region-fill: var(--wpsl-region-5);
+}
+
+/*
+ * The gradient shading: the lightest and the darkest shade mixed by the
+ * region's place between 1 store and the most ( --wpsl-region-mix, set per
+ * region by the renderer ), so a theme's shades still apply.
+ */
+.wpsl-region-map__region--mix {
+    --wpsl-region-fill: color-mix(in srgb, var(--wpsl-region-5) var(--wpsl-region-mix, 100%), var(--wpsl-region-1));
+}
+
+.wpsl-region-map__region--empty {
+    --wpsl-region-fill: var(--wpsl-region-empty);
+}
+
+.wpsl-region-map__svg path {
+    fill: var(--wpsl-region-fill, var(--wpsl-region-empty));
+    stroke: var(--wpsl-region-stroke);
+    stroke-width: 0.5px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.wpsl-region-map__svg a {
+    cursor: pointer;
+    outline: none;
+}
+
+/* Under the mouse a region only fades a little: its color stays its count's. */
+.wpsl-region-map__svg a:hover path {
+    fill-opacity: 0.8;
+}
+
+/* The selected region: its own color and border. The renderer draws it last, so no neighbour covers the border. */
+.wpsl-region-map__svg a.is-selected path {
+    fill: var(--wpsl-region-active);
+    fill-opacity: 1;
+    stroke: var(--wpsl-region-active-border);
+    stroke-width: var(--wpsl-region-active-border-width);
+}
+
+.wpsl-region-map__svg a:focus-visible path {
+    stroke: var(--wpsl-region-outline);
+    stroke-width: 2px;
+}
+
+/*
+ * The store counts on the regions, where they fit: dark figures with a light
+ * halo, readable on every shade. They never take a click from the region.
+ */
+.wpsl-region-map__labels text {
+    fill: var(--wpsl-region-label, #1e1e1e);
+    stroke: var(--wpsl-region-label-halo, #fff);
+    stroke-width: 0.22em;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+}
+
+.wpsl-region-map__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em 1.5em;
+    margin-top: 0.75em;
+    font-size: 0.875em;
+}
+
+.wpsl-region-map__legend-scale,
+.wpsl-region-map__legend-empty {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+}
+
+.wpsl-region-map__legend-scale .wpsl-region-map__swatch {
+    margin: 0 -0.35em 0 0;
+}
+
+.wpsl-region-map__legend-scale .wpsl-region-map__legend-label:last-child {
+    margin-left: 0.35em;
+}
+
+.wpsl-region-map__legend-gradient {
+    display: inline-block;
+    width: 7.5em;
+    height: 0.75em;
+    margin-right: 0.35em;
+    background: linear-gradient(to right, var(--wpsl-region-1), var(--wpsl-region-5));
+}
+
+.wpsl-region-map__swatch {
+    display: inline-block;
+    width: 1.5em;
+    height: 0.75em;
+    background: var(--wpsl-region-fill);
+}
+
+.wpsl-region-map__tooltip {
+    position: absolute;
+    z-index: 10;
+    padding: 0.35em 0.6em;
+    border-radius: 3px;
+    background: var(--wpsl-region-tooltip-bg);
+    color: var(--wpsl-region-tooltip-text);
+    font-size: 0.875em;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(-50%, calc(-100% - 8px));
+}
+
+.wpsl-region-map__tooltip[hidden] {
+    display: none;
+}
+
+.wpsl-region-map__heading {
+    margin: 0 0 0.25em;
+}
+
+/* A country's round flag before its name: in the lists, the breadcrumb and the heading. */
+.wpsl-region-map .wpsl-region-map__flag {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    margin: 0 0.4em 0 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+    vertical-align: -0.15em;
+}
+
+.wpsl-region-map__heading:focus {
+    outline: none;
+}
+
+.wpsl-region-map__heading:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.wpsl-region-map__summary {
+    margin: 0 0 1em;
+}
+
+/* The heading and its count share a row; the list and "Show more" take the full width. */
+.wpsl-region-map__panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.75em;
+}
+
+.wpsl-region-map__panel>ul,
+.wpsl-region-map__more {
+    flex-basis: 100%;
+}
+
+/*
+ * One to four columns, by the width the map has rather than the screen's:
+ * a column is at least --wpsl-region-column wide, and never narrower than a
+ * quarter of the row.
+ */
+.wpsl-region-map__regions,
+.wpsl-region-map__stores {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(var(--wpsl-region-column, 220px), calc((100% - 3em) / 4)), 1fr));
+    gap: 0.75em 1em;
+    list-style: none;
+}
+
+/*
+ * Themes indent and space lists in the content ( Astra: .entry-content ul ).
+ * These lists are grids, so the reset always wins: a higher specificity for
+ * the margin, !important for the indent.
+ */
+.wpsl-region-map ul.wpsl-region-map__regions,
+.wpsl-region-map ul.wpsl-region-map__stores {
+    margin: 0 0 1em;
+    padding: 0 !important;
+}
+
+.wpsl-region-map ul.wpsl-region-map__regions>li,
+.wpsl-region-map ul.wpsl-region-map__stores>li {
+    margin: 0;
+}
+
+.wpsl-region-map__regions li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.35em 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.wpsl-region-map__store {
+    padding: 0.9em 1em;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 6px;
+}
+
+.wpsl-region-map__store:focus {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.wpsl-region-map__store-name,
+.wpsl-region-map__store-address,
+.wpsl-region-map__store-link {
+    display: block;
+}
+
+.wpsl-region-map__store-name {
+    font-weight: 600;
+}
+
+.wpsl-region-map__store-link {
+    margin-top: 0.25em;
+}
+
+/*
+ * The detailed card ( template="detailed", the default ), laid out like WP
+ * Store Locator Pro's nearby locations cards. Themes can restyle it with
+ * --wpsl-region-accent, --wpsl-region-accent-hover and --wpsl-region-icon-color.
+ */
+.wpsl-region-map__card {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 24px 24px;
+    border: 1px solid #eaeaea;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    color: #333;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.wpsl-region-map .wpsl-region-map__card-name {
+    margin: 0 0 8px;
+    padding: 0;
+    color: #111;
+    font-size: 18px;
+    line-height: 1.3;
+}
+
+.wpsl-region-map .wpsl-region-map__card-name a {
+    color: inherit;
+    text-decoration: none;
+    box-shadow: none;
+}
+
+.wpsl-region-map .wpsl-region-map__card-name a:hover,
+.wpsl-region-map .wpsl-region-map__card-name a:focus-visible {
+    color: var(--wpsl-region-accent, #0071e3);
+}
+
+.wpsl-region-map .wpsl-region-map__card-row {
+    margin: 8px 0;
+    color: #666;
+}
+
+.wpsl-region-map__card--icons .wpsl-region-map__card-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.wpsl-region-map__card-row strong {
+    color: #333;
+}
+
+.wpsl-region-map .wpsl-region-map__card-row a {
+    color: inherit;
+    text-decoration: none;
+    box-shadow: none;
+    word-break: break-word;
+}
+
+.wpsl-region-map .wpsl-region-map__card-row a:hover,
+.wpsl-region-map .wpsl-region-map__card-row a:focus-visible {
+    color: var(--wpsl-region-accent, #0071e3);
+}
+
+/* WP Store Locator's icon font ( wpsl-fontello ), with the glyphs picked under Appearance > Icons. */
+.wpsl-region-map__icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--wpsl-region-icon-color, #000);
+}
+
+.wpsl-region-map__icon::before {
+    display: inline-block;
+    width: 1em;
+    margin: 0;
+    font-family: "fontello";
+    font-style: normal;
+    font-weight: normal;
+    font-size: 16px;
+    line-height: 1;
+    text-align: center;
+    text-decoration: none;
+    speak: never;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* The rows take the free height, so the buttons line up at the bottom of a row of cards. */
+.wpsl-region-map__card-body {
+    flex: 1;
+}
+
+.wpsl-region-map .wpsl-region-map__card-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0 0;
+    padding: 16px 0 0;
+    border-top: 1px solid #f0f0f0;
+}
+
+/*
+ * Each button takes half the row, also when it is alone, so every card's buttons have the same size.
+ * A label that doesn't fit in half a narrow card ( a longer translation ) widens its button, which
+ * then moves to a row of its own.
+ */
+.wpsl-region-map .wpsl-region-map__button {
+    display: inline-flex;
+    flex: 0 1 calc(50% - 5px);
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    min-width: max-content;
+    padding: 8px 6px;
+    border: 1px solid var(--wpsl-region-accent, #0071e3);
+    border-radius: 6px;
+    background: var(--wpsl-region-accent, #0071e3);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none !important;
+    box-shadow: none;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+/*
+ * Centre the letters themselves, from the top of the capitals to the
+ * baseline: a font's line box has more room below the text than above it.
+ * The trim needs a block, not a flex box; the padding keeps the button
+ * 36px tall ( 1cap is the height of a capital ). Browsers without
+ * text-box keep the flex box above.
+ */
+@supports (text-box: trim-both cap alphabetic) {
+    .wpsl-region-map .wpsl-region-map__button {
+        display: block;
+        padding-block: calc((36px - 2px - 1cap) / 2);
+        text-box: trim-both cap alphabetic;
+    }
+}
+
+.wpsl-region-map .wpsl-region-map__button:hover,
+.wpsl-region-map .wpsl-region-map__button:focus-visible {
+    border-color: var(--wpsl-region-accent-hover, #005bb5);
+    background: var(--wpsl-region-accent-hover, #005bb5);
+    color: #fff;
+}
+
+.wpsl-region-map .wpsl-region-map__button--outline {
+    background: #fff;
+    color: var(--wpsl-region-accent, #0071e3);
+}
+
+.wpsl-region-map .wpsl-region-map__button--outline:hover,
+.wpsl-region-map .wpsl-region-map__button--outline:focus-visible {
+    border-color: var(--wpsl-region-accent, #0071e3);
+    background: var(--wpsl-region-accent, #0071e3);
+    color: #fff;
+}
+
+.wpsl-region-map__status,
+.wpsl-region-map__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

@@ -1,0 +1,16 @@
+Sample data: stores.json
+
+The names, street addresses, towns, postcodes, coordinates and websites in
+stores.json come from Wikidata, https://www.wikidata.org, whose data is
+released into the public domain under Creative Commons CC0 1.0,
+https://creativecommons.org/publicdomain/zero/1.0/. Each place keeps its
+Wikidata item in "wikidata" (for example Q190804).
+
+The phone numbers and opening hours are made up and are not Wikidata's.
+Phone numbers use the ranges set aside for fiction where a country has one
+(United States and Canada 555-01xx, United Kingdom 020 7946 0xxx,
+Australia 02 5550 xxxx); elsewhere they start with 000 after the country
+code.
+
+See tools/build-sample-data.py in the plugin's repository for how the file
+is made.

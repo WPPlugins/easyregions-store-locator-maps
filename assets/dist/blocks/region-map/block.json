@@ -1,0 +1,65 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpsl/region-map",
+  "version": "1.0.0",
+  "title": "Region Map",
+  "category": "widgets",
+  "icon": "location-alt",
+  "description": "An interactive map of your stores, shaded by how many stores each region has.",
+  "keywords": [
+    "map",
+    "store locator",
+    "regions",
+    "states",
+    "countries"
+  ],
+  "textdomain": "easyregions-store-locator-maps",
+  "attributes": {
+    "region": {
+      "type": "string",
+      "default": "auto"
+    },
+    "category": {
+      "type": "string",
+      "default": ""
+    },
+    "empty": {
+      "type": "string",
+      "default": ""
+    },
+    "shading": {
+      "type": "string",
+      "default": ""
+    },
+    "labels": {
+      "type": "string",
+      "default": ""
+    },
+    "flags": {
+      "type": "string",
+      "default": ""
+    },
+    "template": {
+      "type": "string",
+      "default": "detailed"
+    },
+    "icons": {
+      "type": "string",
+      "default": "auto"
+    },
+    "height": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "editorScript": "file:./index.js",
+  "style": "wpsl-region-map"
+}

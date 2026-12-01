@@ -1,0 +1,15 @@
+{
+    "name": "easyregions-store-locator-maps",
+    "version": "1.0.0",
+    "private": true,
+    "description": "EasyRegions: the block build and the JavaScript tests.",
+    "license": "GPL-3.0-or-later",
+    "scripts": {
+        "build": "wp-scripts build --webpack-src-dir=assets/src/blocks --output-path=assets/dist/blocks",
+        "test:js": "node --test \"tests/js/*.test.js\""
+    },
+    "devDependencies": {
+        "@wordpress/scripts": "34.2.0",
+        "jsdom": "26.1.0"
+    }
+}

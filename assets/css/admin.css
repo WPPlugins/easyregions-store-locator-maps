@@ -1,0 +1,719 @@
+/**
+ * EasyRegions: the Region Maps page.
+ *
+ * Builds on WP Store Locator's admin boxes (section.postbox with an h3 and
+ * .inside); only what they don't cover is here. The Status tab's boxes look
+ * like the ones on its Home page, the Settings tab's box like a section of
+ * its Settings page. Those pages get that look from a body class this page
+ * doesn't have, so the few rules are repeated here.
+ *
+ * @since 1.0.0
+ */
+
+#wpsl-content-wrap section.postbox {
+    position: relative;
+    border: none;
+    border-radius: var( --wpsl-radius, 3px );
+    z-index: auto;
+}
+
+#wpsl-content-wrap section.postbox > h3 {
+    position: relative;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.4;
+    padding: 18px 20px 12px;
+}
+
+/* The Status tab's boxes are 0.875rem apart, below each other as beside each other, as on the Home page. */
+.wpsl-region-status > section.postbox {
+    margin-bottom: 0.875rem;
+}
+
+/* The Settings tab. */
+.wpsl-region-settings section.postbox {
+    font-size: 14px;
+}
+
+#wpsl-content-wrap .wpsl-region-settings section.postbox > h3 {
+    font-size: 14px;
+    padding: 10px 20px;
+    border-bottom: 1px solid #e4e4e5;
+}
+
+.wpsl-region-settings .wpsl-color-picker-wrapper {
+    margin: auto 0;
+}
+
+/* As wide as its longest choice, not the whole column. */
+.wpsl-region-settings select {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    margin: auto 0;
+}
+
+/* The slider, like the font size sliders on WP Store Locator's Appearance page. */
+.wpsl-region-slider {
+    width: 200px;
+    height: 1px;
+    margin: auto 0;
+    -webkit-appearance: none;
+    appearance: none;
+    background: #ddd;
+    border-radius: var( --wpsl-radius, 3px );
+    outline: none;
+}
+
+.wpsl-region-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #2271b1;
+    cursor: pointer;
+    transition: background 0.15s ease-in-out;
+}
+
+.wpsl-region-slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 50%;
+    background: #2271b1;
+    cursor: pointer;
+    transition: background 0.15s ease-in-out;
+}
+
+.wpsl-region-slider::-webkit-slider-thumb:hover { background: #135e96; }
+.wpsl-region-slider::-moz-range-thumb:hover { background: #135e96; }
+
+.wpsl-region-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2271b1; }
+.wpsl-region-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2271b1; }
+
+.wpsl-region-slider-value {
+    margin: auto 0 auto 12px;
+    color: #1d2327;
+    font-size: 13px;
+}
+
+.wpsl-region-settings .submit {
+    margin-bottom: 1px;
+    padding: 0;
+}
+
+/*
+ * The four kinds of stores, in the bar, its dots and the Where your stores
+ * are bars: one tint, the same lightness and strength in OKLCH ( 0.735,
+ * 0.149 ), only the hue differs; the blue is a little softer, as no
+ * stronger blue that light exists on screen. The icons use the deep
+ * colours ( -ink ), which read better on white.
+ */
+.wpsl-region-status {
+    --wpsl-region-tagged: #59c375;
+    --wpsl-region-waiting: #5eaefe;
+    --wpsl-region-no-coordinates: #f98079;
+    --wpsl-region-outside: #e49624;
+    --wpsl-region-tagged-ink: #00a32a;
+    --wpsl-region-no-coordinates-ink: #dc2626;
+    --wpsl-region-outside-ink: #d97706;
+}
+
+.wpsl-region-status .wpsl-region-tagged { background: var(--wpsl-region-tagged); }
+.wpsl-region-status .wpsl-region-waiting { background: var(--wpsl-region-waiting); }
+.wpsl-region-status .wpsl-region-no-coordinates { background: var(--wpsl-region-no-coordinates); }
+.wpsl-region-status .wpsl-region-outside { background: var(--wpsl-region-outside); }
+
+.wpsl-region-dot {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    margin-inline-end: 6px;
+    border-radius: 50%;
+    vertical-align: baseline;
+}
+
+/*
+ * An icon in a tinted circle with a ring, like the Home page's tiles:
+ * blue on the summary ( the Home page's Locations tile ), in the colour of
+ * its kind of store on a group that needs attention ( the red is Data
+ * Sync's "needs attention" tile ).
+ */
+.wpsl-region-icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--wpsl-region-tint, #f0f0f1);
+    color: var(--wpsl-region-ink, #646970);
+    box-shadow:
+        0 0 0 3px #fff,
+        0 0 0 4px color-mix( in srgb, var(--wpsl-region-ink, #646970) 22%, #fff );
+}
+
+.wpsl-region-summary-icon {
+    --wpsl-region-ink: #2563eb;
+    --wpsl-region-tint: #eff6ff;
+    width: 48px;
+    height: 48px;
+    margin-inline-start: 4px;
+}
+
+.wpsl-region-summary-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.wpsl-region-issue-icon {
+    width: 40px;
+    height: 40px;
+    margin-inline: 4px 14px;
+}
+
+.wpsl-region-issue-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.wpsl-region-issue-no-coordinates {
+    --wpsl-region-ink: var(--wpsl-region-no-coordinates-ink);
+    --wpsl-region-tint: #fef2f2;
+}
+
+.wpsl-region-issue-outside {
+    --wpsl-region-ink: var(--wpsl-region-outside-ink);
+    --wpsl-region-tint: #fffbeb;
+}
+
+/* The summary. No title above it, and no border to hold the margins in: padding only. */
+#wpsl-content-wrap .wpsl-region-summary .inside {
+    margin: 0;
+    padding: 20px;
+}
+
+.wpsl-region-summary-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.wpsl-region-summary-head h2 {
+    margin: 0 0 2px;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1.3;
+}
+
+.wpsl-region-summary-head p {
+    margin: 0;
+    color: #646970;
+}
+
+.wpsl-region-bar {
+    display: flex;
+    height: 12px;
+    margin: 18px 0 12px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #f0f0f1;
+}
+
+.wpsl-region-bar span {
+    display: block;
+    height: 100%;
+    transition: width 0.4s ease;
+}
+
+.wpsl-region-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0;
+}
+
+.wpsl-region-legend li {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.wpsl-region-legend strong {
+    margin-inline-end: 4px;
+}
+
+/* The stores that need attention. */
+.wpsl-region-heading {
+    margin: 24px 0 12px;
+    font-size: 15px;
+}
+
+.wpsl-region-issue h3 > span {
+    display: inline-flex;
+    align-items: center;
+}
+
+.wpsl-region-count {
+    margin-inline-start: 8px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: #f0f0f1;
+    color: #50575e;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.wpsl-region-why,
+.wpsl-region-fix {
+    color: #646970;
+}
+
+.wpsl-region-why {
+    margin-top: 0;
+}
+
+.wpsl-region-fix strong {
+    color: #1d2327;
+}
+
+/* The table: a rounded frame, a bold header, striped rows split by hairlines. */
+.wpsl-region-issue-table {
+    width: 100%;
+    border: 1px solid #e4e4e5;
+    border-radius: 3px;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+}
+
+.wpsl-region-issue-table th {
+    padding: 10px 16px;
+    border-bottom: 1px solid #e4e4e5;
+    background: #f6f7f7;
+    color: #1d2327;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-align: start;
+    text-transform: uppercase;
+}
+
+.wpsl-region-issue-table td {
+    padding: 12px 16px;
+    border-top: 1px solid #f0f0f1;
+    color: #3c434a;
+    vertical-align: middle;
+}
+
+.wpsl-region-issue-table tbody tr:first-child td {
+    border-top: 0;
+}
+
+.wpsl-region-issue-table tbody tr:nth-child(even) td {
+    background: #f9f9fa;
+}
+
+/* A whole row opens the store: the name's link stretches over it. */
+.wpsl-region-issue-table tbody tr {
+    position: relative;
+}
+
+.wpsl-region-row-link {
+    color: #1d2327;
+    text-decoration: none;
+}
+
+.wpsl-region-row-link:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.wpsl-region-row-link:focus {
+    color: #1d2327;
+}
+
+.wpsl-region-row-link:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.wpsl-region-row-link:focus-visible:after {
+    outline: 2px solid #2271b1;
+    outline-offset: -2px;
+}
+
+/* The Edit button stays its own target, above the row's link. */
+.wpsl-region-issue-table .wpsl-region-actions .button {
+    position: relative;
+    z-index: 1;
+}
+
+.wpsl-region-issue-table .wpsl-region-actions {
+    width: 1%;
+    text-align: end;
+    white-space: nowrap;
+}
+
+.wpsl-region-missing {
+    color: #b32d2e;
+}
+
+.wpsl-region-hint {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 0 6px;
+    border: 1px solid #f0c33c;
+    border-radius: 3px;
+    background: #fcf9e8;
+    color: #6b4e00;
+    font-size: 12px;
+}
+
+.wpsl-region-view-all {
+    margin: 16px 0 0;
+}
+
+/* Map data and Add the map, side by side. */
+.wpsl-region-row {
+    display: grid;
+    grid-template-columns: repeat( auto-fit, minmax( 15rem, 1fr ) );
+    gap: 0.875rem;
+    align-items: stretch;
+}
+
+.wpsl-region-row > section {
+    margin-bottom: 0;
+}
+
+/* Side by side, a box keeps WordPress' 11px .inside margin; full width it falls outside. Drop it, so every box has 20px at the bottom. */
+#wpsl-content-wrap .wpsl-region-row > section > .inside {
+    margin-bottom: 0;
+}
+
+#wpsl-content-wrap .wpsl-region-row > section > .inside > p:first-child {
+    margin-top: 0;
+}
+
+/* Where your stores are: name, a bar in the green of the stores on the map, the count. */
+.wpsl-region-where-intro {
+    margin-top: 0;
+    color: #646970;
+}
+
+.wpsl-region-where-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wpsl-region-where-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.wpsl-region-where-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wpsl-region-where-flag {
+    width: 16px;
+    height: 16px;
+    margin-inline-end: 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+    vertical-align: -3px;
+}
+
+.wpsl-region-where-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: #f0f0f1;
+    overflow: hidden;
+}
+
+.wpsl-region-where-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--wpsl-region-tagged, #59c375);
+}
+
+.wpsl-region-where-count {
+    min-width: 2.5em;
+    text-align: end;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.wpsl-region-where-more {
+    margin: 12px 0 0;
+    color: #646970;
+}
+
+/* The rows a page of the dialog leaves out: the grid above would show them. */
+.wpsl-region-where-list li[hidden] {
+    display: none;
+}
+
+/* "and 152 more" and its dialog with every country, like WP Store Locator's dialogs. */
+.wpsl-region-where-more .wpsl-region-where-open {
+    color: #2271b1;
+    text-decoration: underline;
+}
+
+.wpsl-region-where-dialog {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 80px);
+    padding: 0;
+    border: none;
+    border-radius: var(--wpsl-radius, 3px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    font-size: 14px;
+}
+
+.wpsl-region-where-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.wpsl-region-where-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+/* The title bar of WP Store Locator's dialogs, with its close cross ( .wpsl-close-cross, from its stylesheet ). */
+.wpsl-region-where-dialog-head {
+    position: relative;
+    padding: 12px 56px 12px 20px;
+    border-bottom: 1px solid #e4e4e5;
+}
+
+.wpsl-region-where-dialog .wpsl-region-where-dialog-head h2 {
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.wpsl-region-where-close:focus {
+    outline: none;
+}
+
+.wpsl-region-where-close:focus-visible {
+    outline: 2px solid #556875;
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.wpsl-region-where-dialog-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 16px 20px;
+    overflow-y: auto;
+}
+
+/* The dialog has the room for longer names. */
+.wpsl-region-where-dialog .wpsl-region-where-list li {
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto;
+}
+
+.wpsl-region-where-search {
+    margin: 0 0 16px;
+}
+
+.wpsl-region-where-search input {
+    width: 100%;
+}
+
+.wpsl-region-where-none {
+    margin: 0;
+    color: #646970;
+}
+
+.wpsl-region-where-pages {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    border-top: 1px solid #e4e4e5;
+}
+
+.wpsl-region-where-range {
+    color: #646970;
+    font-variant-numeric: tabular-nums;
+}
+
+.wpsl-region-ok,
+.wpsl-region-bad {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wpsl-region-ok .dashicons { color: var(--wpsl-region-tagged-ink, #00a32a); }
+.wpsl-region-bad .dashicons { color: #d63638; }
+
+/* Add the map: where it starts, the shortcode, and a page with it. */
+.wpsl-region-start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+}
+
+.wpsl-region-start select {
+    flex: 1 1 12rem;
+    max-width: 100%;
+}
+
+.wpsl-region-create {
+    margin: 16px 0 0;
+}
+
+.wpsl-region-shortcode {
+    display: flex;
+    gap: 6px;
+}
+
+.wpsl-region-shortcode input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: Consolas, Monaco, monospace;
+    background: #f6f7f7;
+}
+
+/* No stores yet. */
+#wpsl-content-wrap .wpsl-region-empty .inside {
+    margin: 0;
+    padding: 32px 20px;
+    text-align: center;
+}
+
+.wpsl-region-empty h2 {
+    font-size: 18px;
+}
+
+
+/* The sample data buttons' progress, in WP Store Locator's progress bar. */
+.wpsl-region-where .wpsl-region-sample-form .submit {
+    margin: 0;
+    padding: 0;
+}
+
+/* WordPress's p.submit and paragraph styles would show what the page hides. */
+.wpsl-region-sample-form [hidden] {
+    display: none !important;
+}
+
+/* The same room below as the button it takes the place of ( the Save rows end 1px above the box padding ). */
+.wpsl-region-progress {
+    margin: 1em 0 1px;
+}
+
+.wpsl-region-progress .wpsl-region-progress-error {
+    margin: 8px 0 0;
+}
+
+.wpsl-region-progress .wpsl-progress-fill {
+    width: 0;
+}
+
+/* The text above the bar, as in Import & Sync's import: what happens on the left, how far on the right. */
+.wpsl-region-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1em;
+    margin: 0 0 6px;
+    color: #374151;
+    font-size: 13px;
+}
+
+.wpsl-region-progress-count {
+    color: #333;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.wpsl-region-progress-error {
+    color: #d63638;
+}
+
+/* Region pages: the example address and the notes on lines of their own, below the field they belong to ( !important: WP Store Locator's settings rows are flex rows, set firmly ). */
+#wpsl-settings-content #wpsl-region-pages p.wpsl-region-pages-example,
+#wpsl-settings-content #wpsl-region-pages p.wpsl-region-pages-note {
+    display: block !important;
+    min-height: 0;
+    color: #646970;
+}
+
+#wpsl-settings-content #wpsl-region-pages p.wpsl-region-pages-example {
+    margin: -0.25em 0 1em calc(33.33% + 31px) !important;
+}
+
+/* A long page title and path stays inside the row, and never makes the box wider than the other sections. */
+#wpsl-settings-content #wpsl-region-page {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.wpsl-region-pages-example code {
+    word-break: break-all;
+}
+
+/* The one page with a map, named where the page choice would be, with the label's height and padding. */
+.wpsl-region-page-single {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.3em;
+    min-width: 0;
+    min-height: 26px;
+    padding: 6px 0;
+    line-height: inherit;
+    overflow-wrap: anywhere;
+}
+
+.wpsl-region-page-single a {
+    font-weight: 600;
+}
+
+/* Its text on the same line as the label's ( !important: WP Store Locator's rows centre their items, set firmly ). */
+#wpsl-settings-content #wpsl-region-pages p.wpsl-region-page-row {
+    align-items: baseline !important;
+}
+
+/* The download glyph sits higher in its box than the other nav icons: down to the text's middle, as WP Store Locator moves its Fields Manager icon. */
+#wpsl-nav-region-sample-data .wpsl-icon-download::before {
+    position: relative;
+    top: 2px;
+}
+
+/* Region pages: a marker on a map, drawn as a mask so it takes the nav's text colour. WP Store Locator's icon font has none. */
+#wpsl-nav-region-pages .wpsl-region-icon-pages::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-inline: 4px 11px;
+    vertical-align: -4px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 18.2Q11.4 18.2 10.9 17.7C8.17 13.3 6.2 10.4 6.2 6.8A5.8 5.8 0 0 1 17.8 6.8C17.8 10.4 15.83 13.3 13.1 17.7Q12.6 18.2 12 18.2ZM14.7 6.8a2.7 2.7 0 1 0 -5.4 0a2.7 2.7 0 1 0 5.4 0Z' fill='black' stroke='none' fill-rule='evenodd'/%3E%3Cpath d='M8.1 14H5a1 1 0 0 0-1 .7l-2 6A1 1 0 0 0 3 22h18a1 1 0 0 0 1-1.3l-2-6a1 1 0 0 0-1-.7H15.9'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 18.2Q11.4 18.2 10.9 17.7C8.17 13.3 6.2 10.4 6.2 6.8A5.8 5.8 0 0 1 17.8 6.8C17.8 10.4 15.83 13.3 13.1 17.7Q12.6 18.2 12 18.2ZM14.7 6.8a2.7 2.7 0 1 0 -5.4 0a2.7 2.7 0 1 0 5.4 0Z' fill='black' stroke='none' fill-rule='evenodd'/%3E%3Cpath d='M8.1 14H5a1 1 0 0 0-1 .7l-2 6A1 1 0 0 0 3 22h18a1 1 0 0 0 1-1.3l-2-6a1 1 0 0 0-1-.7H15.9'/%3E%3C/svg%3E") center / contain no-repeat;
+}
